@@ -1,0 +1,9 @@
+# Terraform: state és helyi fájlok (titkot tartalmazhatnak)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+# .NET build-kimenet
+bin/
+obj/
