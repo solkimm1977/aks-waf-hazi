@@ -9,7 +9,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
   default_node_pool {
     name            = "system"
     node_count      = 1
-    vm_size         = "Standard_B2s" # 2 vCPU, 4 GB RAM
+    vm_size         = "Standard_B2as_v2"
     os_disk_size_gb = 30
     vnet_subnet_id  = azurerm_subnet.aks.id
     upgrade_settings {
