@@ -1,12 +1,7 @@
-# Véletlen végződés, mert az ACR nevének világszerte egyedinek kell lennie
-resource "random_string" "suffix" {
-  length  = 5
-  upper   = false
-  special = false
-}
-
+# Rögzített végződés: a már létező erőforrások ezzel a névvel készültek
 locals {
-  name = "${var.prefix}-${random_string.suffix.result}"
+  suffix = "vmbtc"
+  name   = "${var.prefix}-${local.suffix}"
 }
 
 # Új resource group: minden, amit a Terraform kezel, ide kerül
@@ -17,7 +12,7 @@ resource "azurerm_resource_group" "rg" {
 
 # Privát image-tároló. Admin jelszó kikapcsolva: az AKS identitással fér hozzá
 resource "azurerm_container_registry" "acr" {
-  name                = "acr${var.prefix}${random_string.suffix.result}"
+  name                = "acr${var.prefix}${local.suffix}"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
   sku                 = "Basic"
