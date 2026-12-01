@@ -2,7 +2,7 @@
 terraform {
   backend "azurerm" {
     resource_group_name  = "rg-tfstate"
-    storage_account_name = "sttfstateXXXXX"
+    storage_account_name = "sttfstate17684"
     container_name       = "tfstate"
     key                  = "aks-waf-hazi.tfstate"
   }
