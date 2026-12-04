@@ -1,0 +1,15 @@
+# Névtér: egy "mappa" a klaszteren belül az app dolgainak
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: simplewebapp
+---
+# Service account: a pod "útlevele". A neve egyezik a Terraform federációs szabályával.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: simplewebapp-sa
+  namespace: simplewebapp
+  annotations:
+    # Melyik Azure-identitást (kártyát) kérje: az id-app-hazi5-vmbtc client ID-ja
+    azure.workload.identity/client-id: "IDE-A-CLIENT-ID"
