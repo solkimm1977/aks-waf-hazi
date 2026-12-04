@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simplewebapp
+  namespace: simplewebapp
+spec:
+  replicas: 1                        # 1 futó példány
+  selector:
+    matchLabels:
+      app: simplewebapp
+  template:                          # ilyen podokat hozzon létre:
+    metadata:
+      labels:
+        app: simplewebapp
+        azure.workload.identity/use: "true"   # a segéd (webhook) ettől adja oda az útlevelet
+    spec:
+      serviceAccountName: simplewebapp-sa     # ezzel az útlevéllel fusson
+      containers:
+        - name: simplewebapp
+          image: acrhazi5vmbtc.azurecr.io/simplewebapp:v1
+          ports:
+            - containerPort: 8080
+          env:
+            # SQL: jelszó nélkül, az identitással lép be (Active Directory Default)
+            - name: AZURE_SQL_CONNECTIONSTRING
+              value: "Server=tcp:sql-server-hazi4-solkimm.database.windows.net,1433;Database=sql-solkimm-hazi4;Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60"
+            # App Insights kulcs: a Secretből jön, nem a git-ből
+            - name: APPLICATIONINSIGHTS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: appinsights
+                  key: connectionString
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }   # ennyit foglal le magának
+            limits: { memory: 512Mi }                # ennél többet nem használhat
+          readinessProbe:                            # "kész-e fogadni kéréseket?"
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:                             # "él-e még?" Ha nem, újraindítja
+            httpGet: { path: /, port: 8080 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
