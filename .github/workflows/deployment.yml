@@ -6,7 +6,7 @@ on:
     paths:               # ...de csak ha az app vagy a k8s valtozott
       - "app/**"
       - "k8s/**"
-      - ".github/workflows/deploy.yml"
+      - ".github/workflows/deployment.yml"
   workflow_dispatch:     # kezzel is inditható (Run workflow gomb)
 
 permissions:
