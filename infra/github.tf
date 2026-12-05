@@ -1,6 +1,6 @@
 # ---------- A GitHub Actions identitása (jelszó nélküli belépés, OIDC) ----------
 variable "github_repo" {
-  default = "solkimm1977/aks-waf-hazi"
+  default = "solkimm1977@273367815/aks-waf-hazi@1478237326"
 }
 
 # A saját előfizetésünk adatai (tenant ID, subscription ID) a kimenetekhez
