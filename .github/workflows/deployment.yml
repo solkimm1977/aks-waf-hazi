@@ -1,0 +1,52 @@
+name: CD - build es telepites
+
+on:
+  push:
+    branches: [main]     # amikor valami a main-re kerul (merge)
+    paths:               # ...de csak ha az app vagy a k8s valtozott
+      - "app/**"
+      - "k8s/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:     # kezzel is inditható (Run workflow gomb)
+
+permissions:
+  id-token: write        # ez kell az OIDC-utlevelhez (jelszo nelkuli belepes)
+  contents: read
+
+env:
+  ACR_NAME: acrhazi5vmbtc
+  IMAGE: acrhazi5vmbtc.azurecr.io/simplewebapp
+  RESOURCE_GROUP: rg-hazi5-aks
+  AKS_NAME: aks-hazi5-vmbtc
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kod letoltese
+        uses: actions/checkout@v4
+
+      - name: Belepes az Azure-ba (OIDC, jelszo nelkul)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Image build es feltoltes az ACR-be
+        run: |
+          az acr login --name $ACR_NAME
+          docker build -t $IMAGE:${{ github.sha }} app/SimpleWebApp
+          docker push $IMAGE:${{ github.sha }}
+
+      - name: Kapcsolodas az AKS-hez
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ env.AKS_NAME }}
+
+      - name: Telepites az AKS-re
+        run: |
+          sed -i "s|$IMAGE:v1|$IMAGE:${{ github.sha }}|" k8s/deployment.yaml
+          kubectl apply -f k8s/namespace.yaml -f k8s/deployment.yaml -f k8s/service.yaml
+          kubectl rollout status deployment/simplewebapp -n simplewebapp --timeout=180s
