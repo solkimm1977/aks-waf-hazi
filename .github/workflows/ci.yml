@@ -1,4 +1,4 @@
-name: CI - build ellenorzes
+gzghvhvname: CI - build ellenorzes
 
 on:
   pull_request:          # minden PR-en lefut, ami a main felé megy
