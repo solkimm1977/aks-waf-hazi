@@ -31,13 +31,13 @@ spec:
                   name: appinsights
                   key: connectionString
           resources:
-            requests: { cpu: 100m, memory: 256Mi }   # ennyit foglal le magának
-            limits: { memory: 512Mi }                # ennél többet nem használhat
-          readinessProbe:                            # "kész-e fogadni kéréseket?"
+            requests: { cpu: 100m, memory: 256Mi }   
+            limits: { memory: 512Mi }                
+          readinessProbe:                           
             httpGet: { path: /, port: 8080 }
             initialDelaySeconds: 5
             periodSeconds: 10
-          livenessProbe:                             # "él-e még?" Ha nem, újraindítja
+          livenessProbe:                             
             httpGet: { path: /, port: 8080 }
             initialDelaySeconds: 15
             periodSeconds: 20
