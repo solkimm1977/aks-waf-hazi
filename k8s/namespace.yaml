@@ -12,4 +12,4 @@ metadata:
   namespace: simplewebapp
   annotations:
     # Melyik Azure-identitást (kártyát) kérje: az id-app-hazi5-vmbtc client ID-ja
-    azure.workload.identity/client-id: "50044985-22d3-4a5e-beb8-317c5083c25c"
+    azure.workload.identity/client-id: "30afedb0-b000-4237-ae46-c2309b928106"
